@@ -8,14 +8,16 @@ int main(int argc, char *argv[]) {
     printf("stupid?\n");
     return EXIT_FAILURE;
   }
-
-  DIR *d = opendir(argv[1]);
-  if (!d) {
-    perror(argv[1]);
+  struct dirent **list;
+  int n = scandir(argv[1], &list, NULL, alphasort);
+  if (n < 0) {
+    perror("quire");
     return 1;
   }
-  struct dirent *e;
-  while ((e = readdir(d)))
-    puts(e->d_name);
-  closedir(d);
+
+  for (int i = 0; i < n; i++) {
+    puts(list[i]->d_name);
+    free(list[i]);
+  }
+  free(list);
 }
