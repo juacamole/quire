@@ -1,3 +1,4 @@
+#include "render.h"
 #include <dirent.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -22,10 +23,17 @@ static void walk(const char *dir) {
   }
   for (int i = 0; i < n; i++) {
     snprintf(path, sizeof path, "%s/%s", dir, list[i]->d_name);
-    if (list[i]->d_type == DT_DIR)
+    if (list[i]->d_type == DT_DIR) {
       walk(path);
-    else
-      puts(path + root);
+    } else {
+      FILE *f = fopen(path, "r");
+      if (f) {
+        render(f, stdout);
+        fclose(f);
+      } else {
+        perror(path);
+      }
+    }
     free(list[i]);
   }
   free(list);
