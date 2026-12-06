@@ -3,9 +3,27 @@
 
 static FILE *out;
 
+static const char *rep[256] = {
+    ['&'] = "&amp;",
+    ['<'] = "&lt;",
+    ['>'] = "&gt;",
+    ['"'] = "&quot;",
+};
+
+static void esc(const char *s, size_t n) {
+  for (size_t i = 0; i < n; i++) {
+    unsigned char c = s[i];
+    if (rep[c])
+      fputs(rep[c], out);
+    else
+      fputc(c, out);
+  }
+}
+
 static void line(const char *s, size_t n) {
-  fwrite(s, 1, n, out);
-  fputc('\n', out);
+  fputs("<div>", out);
+  esc(s, n);
+  fputs("</div>\n", out);
 }
 
 void render(FILE *in, FILE *o) {
