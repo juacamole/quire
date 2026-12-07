@@ -43,6 +43,16 @@ static bool heading(const char *s, size_t n) {
   return false;
 }
 
+static bool quote(const char *s, size_t n) {
+  if (!(n > 0 && s[0] == '>'))
+    return false;
+  fputs("<blockquote>", out);
+  mark(s, 1);
+  esc(s + 1, n - 1);
+  fputs("</blockquote>\n", out);
+  return true;
+}
+
 static bool fence(const char *s, size_t n) {
   if (strncmp(s, "```", 3) == 0) {
     in_fence = !in_fence;
