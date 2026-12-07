@@ -1,7 +1,10 @@
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 static FILE *out;
+static bool in_fence;
 
 static const char *rep[256] = {
     ['&'] = "&amp;",
@@ -18,6 +21,27 @@ static void esc(const char *s, size_t n) {
     else
       fputc(c, out);
   }
+}
+
+static void mark(const char *s, size_t n) {
+  fputs("<span class=m>", out);
+  esc(s, n);
+  fputs("</span>", out);
+}
+
+static bool fence(const char *s, size_t n) {
+  if (strncmp(s, "```", 3) == 0) {
+    in_fence = !in_fence;
+    fputs(in_fence ? "<pre>" : "", out);
+    mark(s, n);
+    fputs(in_fence ? "\n" : "</pre>\n", out);
+    return true;
+  }
+  if (!in_fence)
+    return false;
+  esc(s, n);
+  fputc('\n', out);
+  return true;
 }
 
 static void line(const char *s, size_t n) {
