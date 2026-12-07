@@ -29,6 +29,20 @@ static void mark(const char *s, size_t n) {
   fputs("</span>", out);
 }
 
+static bool heading(const char *s, size_t n) {
+  size_t h = 0;
+  while (h < n && s[h] == '#')
+    h++;
+  if (h == 0 || h > 6 || (h < n && s[h] != ' '))
+    return false;
+  fprintf(out, "<h%zu>", h);
+  mark(s, h);
+  esc(s + h, n - h);
+  fprintf(out, "</h%zu>\n", h);
+  return true;
+  return false;
+}
+
 static bool fence(const char *s, size_t n) {
   if (strncmp(s, "```", 3) == 0) {
     in_fence = !in_fence;
