@@ -1,3 +1,4 @@
+#include <ctype.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -65,6 +66,31 @@ static bool fence(const char *s, size_t n) {
     return false;
   esc(s, n);
   fputc('\n', out);
+  return true;
+}
+
+static bool list(const char *s, size_t n) {
+  size_t i = 0, j, len;
+  while (i < n && s[i] == ' ')
+    i++;
+  j = i;
+  while (j < n && isdigit((unsigned char)s[j]))
+    j++;
+  if (j > i) {
+    if (j + 1 >= n || (s[j] != '.' && s[j] != ')') || s[j + 1] != ' ')
+      return false;
+    len = j - i + 2;
+  } else {
+    if (i + 1 >= n || (s[i] != '-' && s[i] != '*' && s[i] != '+') ||
+        s[i + 1] != ' ')
+      return false;
+    len = 2;
+  }
+  fputs("<div>", out);
+  esc(s, i);
+  mark(s + i, len);
+  esc(s + i + len, n - i - len);
+  fputs("</div>\n", out);
   return true;
 }
 
