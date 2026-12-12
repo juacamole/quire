@@ -59,6 +59,30 @@ void slug(FILE *o, const char *s, size_t n) {
   }
 }
 
+static void href(const char *u, size_t n) {
+  char buf[4096];
+  size_t d = page_n;
+  while (d > 0 && page[d - 1] != '/')
+    d--;
+  while (n > 3 && !strncmp(u, "../", 3) && d > 0) {
+    u += 3;
+    n -= 3;
+    d--;
+    while (d > 0 && page[d - 1] != '/')
+      d--;
+  }
+  if (n == 0 || u[0] == '/' || u[0] == '#' || memchr(u, ':', n)) {
+    esc(u, n);
+  } else if (n > 3 && !strncmp(u + n - 3, ".md", 3)) {
+    int len = snprintf(buf, sizeof buf, "%.*s%.*s", (int)d, page, (int)(n - 3), u);
+    fputc('#', out);
+    slug(out, buf, len < (int)sizeof buf ? (size_t)len : sizeof buf - 1);
+  } else {
+    esc(page, d);
+    esc(u, n);
+  }
+}
+
 static void heading_id(const char *s, size_t n) {
   slug(out, page, page_n);
   fputs("--", out);
@@ -109,7 +133,7 @@ static void emph(const char *s, size_t n, size_t i, size_t r) {
 
 static void anchor(const char *s, size_t i, size_t j, size_t k) {
   fputs("<a href=\"", out);
-  esc(s + j + 2, k - j - 2);
+  href(s + j + 2, k - j - 2);
   fputs("\">", out);
   mark(s + i, 1);
   esc(s + i + 1, j - i - 1);
@@ -173,7 +197,7 @@ static bool image(const char *s, size_t n) {
   mark(s, 1);
   inl(s + 1, n - 1);
   fputs("</div>\n<img src=\"", out);
-  esc(s + j + 2, k - j - 2);
+  href(s + j + 2, k - j - 2);
   fputs("\" alt=\"", out);
   esc(s + 2, j - 2);
   fputs("\">\n", out);
