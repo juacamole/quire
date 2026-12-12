@@ -50,7 +50,7 @@ static void entry(const char *path, const char *name, bool is_dir, const char *p
   }
   fputs(pre, stdout);
   fputs(last ? "└ " : "├ ", stdout);
-  html_esc(stdout, name, strlen(name) - (is_dir ? 0 : 3));
+  html_esc(stdout, name, strlen(name));
   fputs(is_dir ? "/</summary>" : "</a>", stdout);
 }
 

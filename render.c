@@ -75,12 +75,19 @@ static void href(const char *u, size_t n) {
     while (d > 0 && page[d - 1] != '/')
       d--;
   }
-  if (n == 0 || u[0] == '/' || u[0] == '#' || memchr(u, ':', n)) {
+  const char *h = memchr(u, '#', n);
+  size_t p = h ? (size_t)(h - u) : n;
+  if (n == 0 || u[0] == '/' || memchr(u, ':', n)) {
     esc(u, n);
-  } else if (n > 3 && !strncmp(u + n - 3, ".md", 3)) {
-    int len = snprintf(buf, sizeof buf, "%.*s%.*s", (int)d, page, (int)(n - 3), u);
+  } else if (p == 0 || (p > 3 && !strncmp(u + p - 3, ".md", 3))) {
+    int len = p ? snprintf(buf, sizeof buf, "%.*s%.*s", (int)d, page, (int)(p - 3), u)
+                : snprintf(buf, sizeof buf, "%.*s", (int)page_n, page);
     fputc('#', out);
     slug(out, buf, len < (int)sizeof buf ? (size_t)len : sizeof buf - 1);
+    if (h && n - p > 1) {
+      fputs("--", out);
+      slug(out, h + 1, n - p - 1);
+    }
   } else {
     esc(page, d);
     esc(u, n);
