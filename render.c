@@ -136,6 +136,21 @@ static bool heading(const char *s, size_t n) {
   return true;
 }
 
+static bool image(const char *s, size_t n) {
+  size_t j, k;
+  if (n < 2 || s[0] != '!' || !parse_link(s, n, 1, &j, &k))
+    return false;
+  fputs("<div>", out);
+  mark(s, 1);
+  inl(s + 1, n - 1);
+  fputs("</div>\n<img src=\"", out);
+  esc(s + j + 2, k - j - 2);
+  fputs("\" alt=\"", out);
+  esc(s + 2, j - 2);
+  fputs("\">\n", out);
+  return true;
+}
+
 static bool quote(const char *s, size_t n) {
   if (!(n > 0 && s[0] == '>'))
     return false;
@@ -187,7 +202,7 @@ static bool list(const char *s, size_t n) {
 }
 
 static void line(const char *s, size_t n) {
-  if (fence(s, n) || heading(s, n) || quote(s, n) || list(s, n))
+  if (fence(s, n) || heading(s, n) || image(s, n) || quote(s, n) || list(s, n))
     return;
   fputs("<div>", out);
   inl(s, n);
