@@ -7,6 +7,8 @@
 
 static FILE *out;
 static bool in_fence, em, st;
+static const char *page;
+static size_t page_n;
 
 static const char *rep[256] = {
     ['&'] = "&amp;",
@@ -39,6 +41,28 @@ static size_t find(const char *s, size_t i, size_t n, char c) {
 
 static bool is_word(unsigned char c) {
   return isalnum(c) || c >= 0x80;
+}
+
+void slug(FILE *o, const char *s, size_t n) {
+  bool sep = false, any = false;
+  for (size_t i = 0; i < n; i++) {
+    unsigned char c = s[i];
+    if (!is_word(c)) {
+      sep = true;
+      continue;
+    }
+    if (sep && any)
+      fputc('-', o);
+    fputc(c < 0x80 ? tolower(c) : c, o);
+    sep = false;
+    any = true;
+  }
+}
+
+static void heading_id(const char *s, size_t n) {
+  slug(out, page, page_n);
+  fputs("--", out);
+  slug(out, s, n);
 }
 
 static bool parse_link(const char *s, size_t n, size_t i, size_t *j, size_t *k) {
@@ -129,8 +153,13 @@ static bool heading(const char *s, size_t n) {
     h++;
   if (h == 0 || h > 6 || (h < n && s[h] != ' '))
     return false;
-  fprintf(out, "<h%zu>", h);
-  mark(s, h);
+  fprintf(out, "<h%zu id=\"", h);
+  heading_id(s + h, n - h);
+  fputs("\"><a class=m href=\"#", out);
+  heading_id(s + h, n - h);
+  fputs("\">", out);
+  esc(s, h);
+  fputs("</a>", out);
   inl(s + h, n - h);
   fprintf(out, "</h%zu>\n", h);
   return true;
@@ -209,8 +238,11 @@ static void line(const char *s, size_t n) {
   fputs("</div>\n", out);
 }
 
-void render(FILE *in, FILE *o) {
+void render(FILE *in, FILE *o, const char *path) {
+  size_t len = strlen(path);
   out = o;
+  page = path;
+  page_n = len > 3 && !strcmp(path + len - 3, ".md") ? len - 3 : len;
   in_fence = false;
   char *buf = NULL;
   size_t cap = 0;

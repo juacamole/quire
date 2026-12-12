@@ -28,7 +28,7 @@ static void walk(const char *dir) {
     } else {
       FILE *f = fopen(path, "r");
       if (f) {
-        render(f, stdout);
+        render(f, stdout, path + root);
         fclose(f);
       } else {
         perror(path);
