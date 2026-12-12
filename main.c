@@ -7,6 +7,10 @@
 
 static size_t root;
 
+static const char default_css[] = {
+#embed "style/default.css"
+};
+
 static int md(const struct dirent *e) {
   size_t n = strlen(e->d_name);
   if (e->d_name[0] == '.')
@@ -80,8 +84,8 @@ static void walk(const char *dir, bool nav, const char *pre) {
 }
 
 int main(int argc, char *argv[]) {
-  if (argc != 3) {
-    fprintf(stderr, "usage: quire <dir> <style.css> > out.html\n");
+  if (argc != 2 && argc != 3) {
+    fprintf(stderr, "usage: quire <dir> [style.css] > out.html\n");
     return EXIT_FAILURE;
   }
   size_t len = strlen(argv[1]);
@@ -96,7 +100,10 @@ int main(int argc, char *argv[]) {
         stdout);
   html_esc(stdout, name, strlen(name));
   fputs("</title>\n<style>\n", stdout);
-  cat(argv[2]);
+  if (argc == 3)
+    cat(argv[2]);
+  else
+    fwrite(default_css, 1, sizeof default_css, stdout);
   fputs("</style>\n</head>\n<body>\n<nav class=\"tree\">", stdout);
   html_esc(stdout, name, strlen(name));
   fputs("/", stdout);

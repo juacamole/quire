@@ -12,12 +12,18 @@ markdown notes to a single HTML file. Every `.md` becomes a section, every folde
 
 Tech stack: C, POSIX.
 
+## requirements
+
+- a C compiler with C23 `#embed`: gcc 15+ or clang 19+
+- make, optional
+
 ## usage
 
 ```sh
 make                                              # or: make debug (asan + ubsan)
-quire <dir> <style.css> > out.html
-quire notes style/default.css > notes/index.html
+quire <dir> [style.css] > out.html
+quire notes > notes/index.html                    # built-in default theme
+quire notes mytheme.css > notes/index.html
 ```
 
 Write the output inside the notes folder: images are not copied, their paths stay relative to it.
@@ -26,6 +32,6 @@ Heading ids are page + `--` + heading, so `## Scaled dot-product` in `ml/attn.md
 
 ## themes
 
-`style/default.css` is the default theme, commented block by block. Copy it and change what you want. Blocks marked `needed` hold the layout.
+`style/default.css` is the default theme, built into the binary and used when no css is given. It is commented block by block. Copy it and change what you want. Blocks marked `needed` hold the layout.
 
 License: MIT
