@@ -1,10 +1,15 @@
+/* quire default theme. to make your own: copy, change, run quire <dir> mytheme.css */
+
+/* colors and type */
 :root {
   --fg: #111;
   --bg: #fff;
   --muted: #999;
   --code: #f4f4f4;
+  --font: 14px/1.5 monospace;
 }
 
+/* dark mode colors */
 @media (prefers-color-scheme: dark) {
   :root {
     --fg: #ddd;
@@ -14,23 +19,21 @@
   }
 }
 
+/* page */
 body {
-  display: flex;
-  align-items: flex-start;
-  margin: 0;
   background: var(--bg);
   color: var(--fg);
-  font: 14px/1.5 monospace;
+  font: var(--font);
 }
 
+/* note column */
 main {
-  flex: 1;
-  min-width: 0;
   max-width: 80ch;
   margin: 2em auto;
   padding: 0 1em;
 }
 
+/* one block per markdown line, needed */
 div,
 pre,
 blockquote,
@@ -46,15 +49,7 @@ h6 {
   white-space: pre-wrap;
 }
 
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  font-weight: bold;
-}
-
+/* headings */
 h1 {
   font-size: 2.2em;
 }
@@ -75,24 +70,16 @@ h5 {
   font-size: 1.15em;
 }
 
+h1,
+h2,
+h3,
+h4,
+h5,
 h6 {
-  font-size: 1em;
+  font-weight: bold;
 }
 
-pre {
-  margin: 0.5em 0;
-  padding: 0.5em 1ch;
-  overflow-x: auto;
-  background: var(--code);
-  border-left: 2px solid var(--muted);
-  white-space: pre;
-}
-
-code {
-  padding: 0 0.3ch;
-  background: var(--code);
-}
-
+/* markdown marks: # ** ` [](…) > - ``` */
 .m {
   color: var(--muted);
   font-weight: normal;
@@ -100,13 +87,68 @@ code {
   text-decoration: none;
 }
 
+/* links */
 a {
   color: inherit;
 }
 
+/* quotes */
+blockquote {
+}
+
+/* code blocks */
+pre {
+  margin: 0.5em 0;
+  padding: 0.5em 1ch;
+  overflow-x: auto;
+  white-space: pre;
+  background: var(--code);
+  border-left: 2px solid var(--muted);
+}
+
+/* inline code */
+code {
+  padding: 0 0.3ch;
+  background: var(--code);
+}
+
+/* images */
 img {
   display: block;
   max-width: 100%;
+}
+
+/* file tree */
+.tree {
+  padding: 2em 1ch;
+  border-right: 1px solid;
+}
+
+/* tree files and folders */
+.tree a,
+.tree summary {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-decoration: none;
+  list-style: none;
+  cursor: pointer;
+}
+
+.tree a:hover {
+  text-decoration: underline;
+}
+
+/* layout, needed: tree left, note right */
+body {
+  display: flex;
+  align-items: flex-start;
+  margin: 0;
+}
+
+main {
+  flex: 1;
+  min-width: 0;
 }
 
 .tree {
@@ -117,32 +159,14 @@ img {
   width: 30ch;
   height: 100vh;
   overflow: auto;
-  padding: 2em 1ch;
-  border-right: 1px solid;
   white-space: pre;
-}
-
-.tree a,
-.tree summary {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  text-decoration: none;
-}
-
-.tree a:hover {
-  text-decoration: underline;
-}
-
-.tree summary {
-  list-style: none;
-  cursor: pointer;
 }
 
 .tree summary::-webkit-details-marker {
   display: none;
 }
 
+/* one note at a time, needed */
 section {
   display: none;
 }
@@ -153,6 +177,7 @@ main:not(:has(:target)) > section:first-of-type {
   display: block;
 }
 
+/* small screens: tree on top */
 @media (max-width: 700px) {
   body {
     display: block;
