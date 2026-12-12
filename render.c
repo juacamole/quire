@@ -17,14 +17,18 @@ static const char *rep[256] = {
     ['"'] = "&quot;",
 };
 
-static void esc(const char *s, size_t n) {
+void html_esc(FILE *o, const char *s, size_t n) {
   for (size_t i = 0; i < n; i++) {
     unsigned char c = s[i];
     if (rep[c])
-      fputs(rep[c], out);
+      fputs(rep[c], o);
     else
-      fputc(c, out);
+      fputc(c, o);
   }
+}
+
+static void esc(const char *s, size_t n) {
+  html_esc(out, s, n);
 }
 
 static void mark(const char *s, size_t n) {
