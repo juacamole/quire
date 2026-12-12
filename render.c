@@ -1,3 +1,4 @@
+#include "render.h"
 #include <ctype.h>
 #include <stdbool.h>
 #include <stdio.h>
@@ -41,7 +42,6 @@ static bool heading(const char *s, size_t n) {
   esc(s + h, n - h);
   fprintf(out, "</h%zu>\n", h);
   return true;
-  return false;
 }
 
 static bool quote(const char *s, size_t n) {
@@ -95,6 +95,8 @@ static bool list(const char *s, size_t n) {
 }
 
 static void line(const char *s, size_t n) {
+  if (fence(s, n) || heading(s, n) || quote(s, n) || list(s, n))
+    return;
   fputs("<div>", out);
   esc(s, n);
   fputs("</div>\n", out);
@@ -102,6 +104,7 @@ static void line(const char *s, size_t n) {
 
 void render(FILE *in, FILE *o) {
   out = o;
+  in_fence = false;
   char *buf = NULL;
   size_t cap = 0;
   ssize_t n;
@@ -110,5 +113,7 @@ void render(FILE *in, FILE *o) {
       buf[--n] = 0;
     line(buf, n);
   }
+  if (in_fence)
+    fputs("</pre>\n", out);
   free(buf);
 }
