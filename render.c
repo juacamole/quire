@@ -6,7 +6,7 @@
 #include <string.h>
 
 static FILE *out;
-static bool in_fence;
+static bool in_fence, em, st;
 
 static const char *rep[256] = {
     ['&'] = "&amp;",
@@ -31,6 +31,98 @@ static void mark(const char *s, size_t n) {
   fputs("</span>", out);
 }
 
+static size_t find(const char *s, size_t i, size_t n, char c) {
+  while (i < n && s[i] != c)
+    i++;
+  return i;
+}
+
+static bool is_word(unsigned char c) {
+  return isalnum(c) || c >= 0x80;
+}
+
+static bool parse_link(const char *s, size_t n, size_t i, size_t *j, size_t *k) {
+  *j = find(s, i + 1, n, ']');
+  if (*j + 1 >= n || s[*j + 1] != '(')
+    return false;
+  *k = find(s, *j + 2, n, ')');
+  return *k < n;
+}
+
+static void emph(const char *s, size_t n, size_t i, size_t r) {
+  unsigned char c = s[i];
+  unsigned char before = i ? s[i - 1] : ' ';
+  unsigned char after = i + r < n ? s[i + r] : ' ';
+  bool can_close = !isspace(before) && (c == '*' || !is_word(after));
+  bool can_open = !isspace(after) && (c == '*' || !is_word(before));
+  bool closing = ((r & 1) && em) || ((r & 2) && st);
+  if (r > 3 || !(closing ? can_close : can_open)) {
+    esc(s + i, r);
+    return;
+  }
+  if (closing) {
+    mark(s + i, r);
+    if ((r & 1) && em) {
+      fputs("</em>", out);
+      em = false;
+    }
+    if ((r & 2) && st) {
+      fputs("</strong>", out);
+      st = false;
+    }
+  } else {
+    if (r & 2) {
+      fputs("<strong>", out);
+      st = true;
+    }
+    if (r & 1) {
+      fputs("<em>", out);
+      em = true;
+    }
+    mark(s + i, r);
+  }
+}
+
+static void anchor(const char *s, size_t i, size_t j, size_t k) {
+  fputs("<a href=\"", out);
+  esc(s + j + 2, k - j - 2);
+  fputs("\">", out);
+  mark(s + i, 1);
+  esc(s + i + 1, j - i - 1);
+  mark(s + j, k - j + 1);
+  fputs("</a>", out);
+}
+
+static void inl(const char *s, size_t n) {
+  size_t i = 0, j, k;
+  while (i < n) {
+    if (s[i] == '`' && (j = find(s, i + 1, n, '`')) < n) {
+      fputs("<code>", out);
+      mark(s + i, 1);
+      esc(s + i + 1, j - i - 1);
+      mark(s + j, 1);
+      fputs("</code>", out);
+      i = j + 1;
+    } else if (s[i] == '[' && parse_link(s, n, i, &j, &k)) {
+      anchor(s, i, j, k);
+      i = k + 1;
+    } else if (s[i] == '*' || s[i] == '_') {
+      for (j = i; j < n && s[j] == s[i]; j++)
+        ;
+      emph(s, n, i, j - i);
+      i = j;
+    } else {
+      esc(s + i, 1);
+      i++;
+    }
+  }
+  if (em)
+    fputs("</em>", out);
+  if (st)
+    fputs("</strong>", out);
+  em = st = false;
+}
+
 static bool heading(const char *s, size_t n) {
   size_t h = 0;
   while (h < n && s[h] == '#')
@@ -39,7 +131,7 @@ static bool heading(const char *s, size_t n) {
     return false;
   fprintf(out, "<h%zu>", h);
   mark(s, h);
-  esc(s + h, n - h);
+  inl(s + h, n - h);
   fprintf(out, "</h%zu>\n", h);
   return true;
 }
@@ -49,7 +141,7 @@ static bool quote(const char *s, size_t n) {
     return false;
   fputs("<blockquote>", out);
   mark(s, 1);
-  esc(s + 1, n - 1);
+  inl(s + 1, n - 1);
   fputs("</blockquote>\n", out);
   return true;
 }
@@ -89,7 +181,7 @@ static bool list(const char *s, size_t n) {
   fputs("<div>", out);
   esc(s, i);
   mark(s + i, len);
-  esc(s + i + len, n - i - len);
+  inl(s + i + len, n - i - len);
   fputs("</div>\n", out);
   return true;
 }
@@ -98,7 +190,7 @@ static void line(const char *s, size_t n) {
   if (fence(s, n) || heading(s, n) || quote(s, n) || list(s, n))
     return;
   fputs("<div>", out);
-  esc(s, n);
+  inl(s, n);
   fputs("</div>\n", out);
 }
 
