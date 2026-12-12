@@ -2,6 +2,7 @@
   --fg: #111;
   --bg: #fff;
   --muted: #999;
+  --code: #f4f4f4;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -9,6 +10,7 @@
     --fg: #ddd;
     --bg: #111;
     --muted: #666;
+    --code: #1c1c1c;
   }
 }
 
@@ -51,6 +53,44 @@ h4,
 h5,
 h6 {
   font-weight: bold;
+}
+
+h1 {
+  font-size: 2.2em;
+}
+
+h2 {
+  font-size: 1.8em;
+}
+
+h3 {
+  font-size: 1.5em;
+}
+
+h4 {
+  font-size: 1.3em;
+}
+
+h5 {
+  font-size: 1.15em;
+}
+
+h6 {
+  font-size: 1em;
+}
+
+pre {
+  margin: 0.5em 0;
+  padding: 0.5em 1ch;
+  overflow-x: auto;
+  background: var(--code);
+  border-left: 2px solid var(--muted);
+  white-space: pre;
+}
+
+code {
+  padding: 0 0.3ch;
+  background: var(--code);
 }
 
 .m {
