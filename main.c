@@ -1,5 +1,6 @@
 #include "render.h"
 #include <dirent.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -41,20 +42,38 @@ static void section(const char *path) {
   fclose(f);
 }
 
-static void walk(const char *dir) {
+static void entry(const char *path, const char *name, bool is_dir, const char *pre, bool last) {
+  fputs(is_dir ? "<details open><summary>" : "<a href=\"#", stdout);
+  if (!is_dir) {
+    slug(stdout, path + root, strlen(path + root) - 3);
+    fputs("\">", stdout);
+  }
+  fputs(pre, stdout);
+  fputs(last ? "└ " : "├ ", stdout);
+  html_esc(stdout, name, strlen(name) - (is_dir ? 0 : 3));
+  fputs(is_dir ? "/</summary>" : "</a>", stdout);
+}
+
+static void walk(const char *dir, bool nav, const char *pre) {
   struct dirent **list;
-  char path[4096];
+  char path[4096], next[256];
   int n = scandir(dir, &list, md, alphasort);
   if (n < 0) {
     perror(dir);
     return;
   }
   for (int i = 0; i < n; i++) {
+    bool is_dir = list[i]->d_type == DT_DIR, last = i == n - 1;
     snprintf(path, sizeof path, "%s/%s", dir, list[i]->d_name);
-    if (list[i]->d_type == DT_DIR)
-      walk(path);
-    else
+    snprintf(next, sizeof next, "%s%s", pre, last ? "  " : "│ ");
+    if (nav)
+      entry(path, list[i]->d_name, is_dir, pre, last);
+    if (is_dir)
+      walk(path, nav, next);
+    else if (!nav)
       section(path);
+    if (nav && is_dir)
+      fputs("</details>", stdout);
     free(list[i]);
   }
   free(list);
@@ -78,8 +97,12 @@ int main(int argc, char *argv[]) {
   html_esc(stdout, name, strlen(name));
   fputs("</title>\n<style>\n", stdout);
   cat(argv[2]);
-  fputs("</style>\n</head>\n<body>\n<main>\n", stdout);
-  walk(argv[1]);
+  fputs("</style>\n</head>\n<body>\n<nav class=\"tree\">", stdout);
+  html_esc(stdout, name, strlen(name));
+  fputs("/", stdout);
+  walk(argv[1], true, "");
+  fputs("</nav>\n<main>\n", stdout);
+  walk(argv[1], false, "");
   fputs("</main>\n</body>\n</html>\n", stdout);
   return EXIT_SUCCESS;
 }
